@@ -1,0 +1,18 @@
+# Codemagic 云构建配置（免费版每月 500 分钟）
+# 用法：把项目传到 GitHub/GitLab，在 Codemagic 里连接仓库并选择此文件即可自动构建 APK
+workflows:
+  android-apk:
+    name: Build Android APK
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      flutter: stable
+    scripts:
+      - name: 补全 Android 平台骨架（生成 Gradle wrapper 等）
+        script: flutter create --platforms=android .
+      - name: 获取依赖
+        script: flutter pub get
+      - name: 打包 Release APK
+        script: flutter build apk --release --split-per-abi
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
