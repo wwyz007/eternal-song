@@ -1,0 +1,41 @@
+name: Build Android APK
+
+# 触发方式：push 到 main/master，或手动触发
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+          cache: true
+
+      - name: 补全 Android 平台骨架（生成 Gradle wrapper 等）
+        run: flutter create --platforms=android .
+
+      - name: 获取依赖
+        run: flutter pub get
+
+      - name: 代码分析（可选，失败不阻断）
+        run: flutter analyze || true
+        continue-on-error: true
+
+      - name: 打包 Release APK
+        run: flutter build apk --release --split-per-abi
+
+      - name: 上传 APK 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: eternal-song-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          retention-days: 30
